@@ -106,6 +106,7 @@ init_changed_fixture_repo() {
     fm-harness-adapter-instructions-live-e2e.test.sh \
     fm-harness-adapter-references.test.sh \
     fm-backend-herdr-smoke.test.sh \
+    fm-spawn-herdr-lease.test.sh \
     fm-secondmate-safety.test.sh \
     fm-session-start.test.sh \
     fm-afk-pi-herdr-return-e2e.test.sh \
@@ -133,8 +134,9 @@ init_changed_fixture_repo() {
   : >"$repo/tests/fm-turnend-foreign-owner-repro.py"
   : >"$repo/tests/opencode-v2-live-fixture.py"
   : >"$repo/tests/fm-pi-worker-stream-live.mjs"
-  mkdir -p "$repo/tests/assets"
+  mkdir -p "$repo/tests/assets" "$repo/tests/fixtures"
   : >"$repo/tests/assets/board-render-harness.mjs"
+  : >"$repo/tests/fixtures/herdr-projection-fake.py"
   printf '# fm-turnend-foreign-owner-repro.py\n' \
     >>"$repo/tests/fm-turnend-foreign-owner-arm-fix.test.sh"
   printf '# opencode-v2-live-fixture.py\n' \
@@ -383,6 +385,13 @@ test_changed_dependency_selection_and_unmapped_failure() {
     "OpenCode Python fixture selects its owning test"
   git -C "$repo" add tests/fm-turnend-foreign-owner-repro.py tests/opencode-v2-live-fixture.py
   git -C "$repo" -c user.name=test -c user.email=test@example.invalid commit -qm python-fixture-change
+
+  printf '\n' >>"$repo/tests/fixtures/herdr-projection-fake.py"
+  listed=$(cd "$repo" && bin/fm-test-run.sh --list --changed --base HEAD)
+  assert_contains "$listed" "tests/fm-spawn-herdr-lease.test.sh" \
+    "Herdr projection fixture selects its owning lease test"
+  git -C "$repo" add tests/fixtures/herdr-projection-fake.py
+  git -C "$repo" -c user.name=test -c user.email=test@example.invalid commit -qm herdr-projection-fixture-change
 
   printf '\n' >>"$repo/tests/fm-pi-worker-stream-live.mjs"
   listed=$(cd "$repo" && bin/fm-test-run.sh --list --changed --base HEAD)
