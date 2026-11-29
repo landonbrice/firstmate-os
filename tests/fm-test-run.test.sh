@@ -1322,14 +1322,14 @@ test_portable_serial_packing_budget_boundary() {
   cp "$RUNNER" "$repo/bin/fm-test-run.sh"
 
   write_fixture_timings "$repo" 900000
-  out=$(bash "$repo/bin/fm-test-run.sh" --check-coverage 2>&1) && rc=0 || rc=$?
+  out=$(cd "$repo" && bash bin/fm-test-run.sh --check-coverage 2>&1) && rc=0 || rc=$?
   expect_code 0 "$rc" "packing exactly at the budget must be accepted"
   assert_contains "$out" "FM_TEST_COVERAGE ok" "boundary coverage did not pass"
   assert_contains "$out" "serial_max_ms=900000" "fixture did not pack exactly at the budget"
   assert_contains "$out" "serial_budget_ms=900000" "fixture changed the packing budget"
 
   write_fixture_timings "$repo" 900001
-  out=$(bash "$repo/bin/fm-test-run.sh" --check-coverage 2>&1) && rc=0 || rc=$?
+  out=$(cd "$repo" && bash bin/fm-test-run.sh --check-coverage 2>&1) && rc=0 || rc=$?
   expect_code 0 "$rc" "an indivisible suite one millisecond above the budget must occupy its own shard"
   assert_contains "$out" "FM_TEST_COVERAGE ok" "singleton overflow coverage did not pass"
   assert_contains "$out" "serial_max_ms=900001" "singleton overflow did not keep the script's own hint"
@@ -1351,7 +1351,7 @@ if n != 1:
 runner.write_text(new)
 PY
   write_fixture_timings "$repo" 450001 tests/fm-watch-triage-pause.test.sh 450001
-  out=$(bash "$repo/bin/fm-test-run.sh" --check-coverage 2>&1) && rc=0 || rc=$?
+  out=$(cd "$repo" && bash bin/fm-test-run.sh --check-coverage 2>&1) && rc=0 || rc=$?
   expect_code 1 "$rc" "a multi-script shard above the budget must be refused"
   assert_contains "$out" "packs above the 900000ms target with more than one script" \
     "over-budget refusal did not explain the modeled excess"
