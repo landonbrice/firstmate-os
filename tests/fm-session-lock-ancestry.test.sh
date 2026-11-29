@@ -1939,6 +1939,7 @@ test_e2e_claimed_bg_spare_session_claims_the_home() {
   [ "$(tr -d '[:space:]' < "$dir/state/.lock")" = "$session_pid" ] \
     || fail "the session lock moved off the claimed background session"
   pass "session-lock e2e: a claimed bg-spare session under an orphaned pty host claims the home and arms supervision"
+}
 
 # omp's daemon broker (`omp __omp_worker_daemon_broker`) runs every bash call
 # made with `name`, carries the bare name `omp`, and is shared by every omp in
