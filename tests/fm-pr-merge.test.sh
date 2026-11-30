@@ -647,7 +647,7 @@ write_forgejo_status_json() {
     printf '{"state":"","total_count":0,"statuses":[]}\n' > "$file"
   else
     printf '{"state":"%s","total_count":%s,"statuses":[%s]}\n' "$state" "$total" \
-      "$(seq "$total" | sed "s/.*/{\"context\":\"ci-&\",\"status\":\"$state\"}/" | paste -sd, -)" \
+      "$(seq "$total" | sed 's/.*/{"context":"ci-&","status":"'"$state"'"}/' | paste -sd, -)" \
       > "$file"
   fi
 }
